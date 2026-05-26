@@ -1,0 +1,32 @@
+{
+  "id": "dotnet-architecture",
+  "title": ".NET Architecture",
+  "author": "ILMS Academy",
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Chapter 1: What is .NET?",
+      "content": "# Introduction to .NET\n\n.NET is a free, cross-platform, open source developer platform for building many different types of applications.\n\nWith .NET, you can use multiple languages, editors, and libraries to build for web, mobile, desktop, games, and IoT.\n\n## Core Components\n- **.NET Runtime**: The execution environment that manages code execution, memory allocation, and garbage collection.\n- **Base Class Library (BCL)**: A vast set of standard libraries providing functionality for strings, files, network, database, etc.\n- **SDK and Tooling**: Compilers (Roslyn), NuGet package manager, and the .NET CLI.\n\n## Cross-Platform\nModern .NET (formerly .NET Core) runs natively on Windows, macOS, and Linux. You can build an application on a Mac and deploy it to a Linux Docker container running in AWS."
+    },
+    {
+      "id": "ch2",
+      "title": "Chapter 2: Microservices",
+      "content": "# Microservices in .NET\n\nMicroservices are an architectural style that structures an application as a collection of services that are highly maintainable and testable, loosely coupled, independently deployable, and organized around business capabilities.\n\n## Why Microservices?\nMonolithic applications become difficult to maintain, scale, and deploy as they grow. Microservices solve this by breaking the application into smaller, autonomous pieces.\n\n## Building with .NET\nASP.NET Core is incredibly lightweight and fast, making it ideal for building microservice APIs.\n\n```csharp\n// Program.cs in a minimal API microservice\nvar builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.MapGet(\"/api/products\", () => {\n    return new[] {\n        new { Id = 1, Name = \"Laptop\" },\n        new { Id = 2, Name = \"Phone\" }\n    };\n});\n\napp.Run();\n```\n\n## Communication\nMicroservices often communicate via:\n- Synchronous HTTP/REST or gRPC.\n- Asynchronous event buses (e.g., RabbitMQ, Azure Service Bus)."
+    },
+    {
+      "id": "ch3",
+      "title": "Chapter 3: Clean Architecture",
+      "content": "# Clean Architecture in .NET\n\nClean Architecture (popularized by Robert C. Martin, aka Uncle Bob) separates the elements of a design into ring levels. The main rule is that code dependencies can only move from the outer rings inward.\n\n## The Layers\n\n1.  **Domain Layer (Core)**: Contains enterprise logic and types (Entities, Value Objects, Enums, Interfaces). This layer has NO dependencies on any other layer or third-party framework.\n2.  **Application Layer**: Contains business logic and use cases. It depends on the Domain layer. Defines interfaces that outer layers implement.\n3.  **Infrastructure Layer**: Implements the interfaces from the Application layer. Contains database access (EF Core), file system access, external API clients, etc.\n4.  **Presentation Layer**: The entry point. Usually an ASP.NET Core Web API or MVC application. It depends on the Application and Infrastructure layers.\n\n## Benefits\n- Highly Testable (you can mock the infrastructure easily).\n- Framework Independent.\n- UI Independent.\n- Database Independent."
+    },
+    {
+      "id": "ch4",
+      "title": "Chapter 4: Entity Framework Core",
+      "content": "# Entity Framework Core\n\nEF Core is an object-relational mapper (O/RM) that enables .NET developers to work with a database using .NET objects, eliminating the need for most of the data-access code that developers usually need to write.\n\n## The DbContext\nThe `DbContext` acts as a session with the database and allows querying and saving instances of your entities.\n\n```csharp\npublic class AppDbContext : DbContext\n{\n    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }\n    \n    public DbSet<Blog> Blogs { get; set; }\n    public DbSet<Post> Posts { get; set; }\n}\n```\n\n## Migrations\nEF Core Migrations allow you to evolve the database schema based on changes to your model classes.\n\n```bash\n# Add a new migration\ndotnet ef migrations add InitialCreate\n\n# Apply the migration to the database\ndotnet ef database update\n```\n\n## LINQ Queries\nEF Core translates your LINQ queries into SQL.\n\n```csharp\nvar blogs = await _context.Blogs\n    .Where(b => b.Rating > 3)\n    .OrderBy(b => b.Url)\n    .ToListAsync();\n```"
+    },
+    {
+      "id": "ch5",
+      "title": "Chapter 5: Dependency Injection",
+      "content": "# Dependency Injection (DI)\n\n.NET supports the dependency injection (DI) software design pattern out-of-the-box, which is a technique for achieving Inversion of Control (IoC) between classes and their dependencies.\n\nInstead of a class instantiating its own dependencies using the `new` keyword, dependencies are passed into the class, usually via the constructor.\n\n## Service Lifetimes\nWhen you register a service in the DI container, you define its lifetime:\n\n1.  **Transient**: A new instance is created every time it is requested.\n    `builder.Services.AddTransient<IMyService, MyService>();`\n2.  **Scoped**: A new instance is created once per HTTP request.\n    `builder.Services.AddScoped<IMyService, MyService>();`\n3.  **Singleton**: A single instance is created and shared across the entire lifetime of the application.\n    `builder.Services.AddSingleton<IMyService, MyService>();`\n\n## Injecting Dependencies\n\n```csharp\npublic class UserController : ControllerBase\n{\n    private readonly IUserService _userService;\n\n    // The DI container automatically injects the IUserService instance here\n    public UserController(IUserService userService)\n    {\n        _userService = userService;\n    }\n    \n    [HttpGet]\n    public IActionResult Get() {\n        return Ok(_userService.GetAllUsers());\n    }\n}\n```"
+    }
+  ]
+}
